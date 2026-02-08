@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ShopMart | Shopping Portal</title>
+
+<style>
+:root{
+  --primary:#4b6cff;
+  --secondary:#7a4bff;
+  --bg:#f2f5ff;
+  --dark:#1f1f1f;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:var(--bg);
+}
+
+/* ---------- NAVBAR ---------- */
+nav{
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
+}
+nav h2{margin:0}
+nav a{
+  color:white;
+  margin:0 12px;
+  text-decoration:none;
+  font-weight:500;
+}
+nav a:hover{opacity:0.85}
+
+/* ---------- COMMON ---------- */
+.container{padding:30px}
+.hidden{display:none}
+.section-title{margin-bottom:15px;color:#333}
+
+/* ---------- HOME ---------- */
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:30px;
+  align-items:center;
+}
+.hero h1{font-size:40px}
+.hero p{font-size:18px;color:#555}
+.hero img{
+  width:100%;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.15);
+}
+
+/* ---------- PRODUCTS ---------- */
+.brand-block{margin-bottom:40px}
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,0.1);
+  transition:.3s;
+}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:180px;object-fit:cover}
+
+.card .info{padding:14px}
+.card h4{margin:5px 0}
+.price{color:var(--primary);font-weight:700}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  cursor:pointer;
+}
+button:hover{opacity:.9}
+
+input,select{
+  padding:12px;
+  width:100%;
+  max-width:400px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+/* ---------- CART PAGE ---------- */
+.cart-layout{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:30px;
+}
+
+.cart-item{
+  background:white;
+  padding:15px;
+  border-radius:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.cart-summary{
+  background:white;
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.12);
+}
+.cart-summary h3{margin-top:0}
+
+/* ---------- PAYMENT ---------- */
+.payment-box{
+  background:#eef1ff;
+  padding:15px;
+  border-radius:14px;
+  margin-top:15px;
+}
+
+/* ---------- TRANSACTIONS ---------- */
+.transaction{
+  background:white;
+  padding:15px;
+  border-radius:14px;
+  margin-bottom:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+.transaction small{color:#555}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>🛍️ ShopMart</h2>
+  <div>
+    <a onclick="show('home')">Home</a>
+    <a onclick="show('brands')">Brands</a>
+    <a onclick="show('cart')">Cart (<span id="cartCount">0</span>)</a>
+    <a onclick="show('history')">Purchases</a>
+    <a onclick="show('login')">Login</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+  <div class="hero">
+    <div>
+      <h1>Smart Shopping Starts Here</h1>
+      <p>Jewellery, fashion, electronics & lifestyle products from top brands.</p>
+      <button onclick="show('brands')">Explore Brands</button>
+    </div>
+    <img src="https://images.unsplash.com/photo-1607082352121-fa243f3dde32">
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="hidden">
+  <h2 class="section-title">Login / Register</h2>
+  <input id="username" placeholder="Enter username">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- BRANDS -->
+<div id="brands" class="hidden">
+  <h2 class="section-title">Brands</h2>
+  <input placeholder="Search products..." onkeyup="search(this.value)">
+  <div id="brandArea"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="hidden">
+  <h2 class="section-title">Your Cart</h2>
+
+  <div class="cart-layout">
+    <div id="cartItems"></div>
+
+    <div class="cart-summary">
+      <h3>Order Summary</h3>
+      <p>Total Items: <b id="itemCount">0</b></p>
+      <p>Total Amount: ₹<b id="total">0</b></p>
+
+      <div class="payment-box">
+        <h4>Payment Method</h4>
+        <select id="paymentMethod">
+          <option>UPI</option>
+          <option>Debit / Credit Card</option>
+          <option>Cash on Delivery</option>
+        </select>
+      </div>
+
+      <button onclick="checkout()">Pay & Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSACTION HISTORY -->
+<div id="history" class="hidden">
+  <h2 class="section-title">Transaction History</h2>
+  <div id="historyList"></div>
+</div>
+
+</div>
+
+<script>
+let user="",cart=[],transactions=[];
+
+const brands={
+"Tanishq":[
+{name:"Gold Ring",price:32000,img:"goldring.jpg"},
+{name:"Diamond Necklace",price:85000,img:"diamondnecklace.jpg"},
+{name:"Pearl Earrings",price:18000,img:"pearlearing.jpg"}
+],
+"Zara":[
+{name:"Evening Dress",price:4999,img:"eveningdress.jpg"},
+{name:"Blazer",price:6999,img:"jacket.jpg"},
+{name:"Jeans",price:3999,img:"jeans.jpg"}
+],
+"Croma":[
+{name:"iPhone 15",price:79999,img:"iphone15.jpg"},
+{name:"Laptop",price:65999,img:"laptop.jpg"},
+{name:"Smartwatch",price:14999,img:"smartwatch.jpg"}
+]
+};
+
+function show(id){
+document.querySelectorAll('.container>div').forEach(d=>d.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==="cart")loadCart();
+if(id==="history")loadHistory();
+}
+
+function login(){
+user=username.value;
+alert("Welcome "+user);
+show('home');
+}
+
+function loadBrands(filter=""){
+brandArea.innerHTML="";
+for(let b in brands){
+let block=document.createElement("div");
+block.className="brand-block";
+block.innerHTML=`<h3>${b}</h3><div class="product-grid"></div>`;
+brands[b].forEach(p=>{
+if(p.name.toLowerCase().includes(filter.toLowerCase())){
+block.querySelector(".product-grid").innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<div class="info">
+<h4>${p.name}</h4>
+<p class="price">₹${p.price}</p>
+<button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+</div></div>`;
+}});
+brandArea.appendChild(block);
+}}
+
+function addToCart(p){
+cart.push(p);
+cartCount.innerText=cart.length;
+alert(p.name+" added to cart");
+}
+
+function loadCart(){
+cartItems.innerHTML="";
+let total=0;
+cart.forEach((c,i)=>{
+total+=c.price;
+cartItems.innerHTML+=`
+<div class="cart-item">
+<span>${c.name}</span>
+<span>₹${c.price}</span>
+<button onclick="removeItem(${i})">Remove</button>
+</div>`;
+});
+itemCount.innerText=cart.length;
+document.getElementById("total").innerText=total;
+}
+
+function removeItem(i){
+cart.splice(i,1);
+cartCount.innerText=cart.length;
+loadCart();
+}
+
+function checkout(){
+if(cart.length===0){alert("Cart is empty");return}
+let payment=paymentMethod.value;
+let total=cart.reduce((s,i)=>s+i.price,0);
+transactions.push({
+date:new Date().toLocaleString(),
+items:[...cart],
+total,payment
+});
+cart=[];
+cartCount.innerText=0;
+alert("Payment Successful!");
+show('history');
+}
+
+function loadHistory(){
+historyList.innerHTML="";
+transactions.forEach(t=>{
+historyList.innerHTML+=`
+<div class="transaction">
+<b>${t.date}</b><br>
+Items: ${t.items.map(i=>i.name).join(", ")}<br>
+Payment: ${t.payment}<br>
+Total: ₹${t.total}
+</div>`;
+});
+}
+
+function search(v){loadBrands(v)}
+loadBrands();
+</script>
+
+</body>
+</html>
+
+
